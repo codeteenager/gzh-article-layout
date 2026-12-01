@@ -226,7 +226,7 @@ def component(theme_id, name, **fields):
     if name in ("step", "step_in_article") and not str(fields["subtitle"]).strip():
         value = re.sub(r'<span\b[^>]*>\{\{subtitle\}\}</span>', "", value)
     if name == "hero" or name.startswith("hero_"):
-        for slot in ("meta", "credit"):
+        for slot in ("meta",):
             if slot in fields and not str(fields[slot]).strip():
                 # Remove the whole optional badge, not just its text leaf.
                 value = re.sub(

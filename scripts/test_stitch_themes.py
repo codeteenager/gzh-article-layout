@@ -283,15 +283,16 @@ class StitchTests(unittest.TestCase):
         output = component("emerald", "step", number=1, title="{{subtitle}}", subtitle="REAL")
         self.assertIn("{{subtitle}}", Text(output).text())
 
-    def test_hero_hides_default_meta_and_credit_without_empty_badges(self):
+    def test_hero_hides_default_meta_without_empty_badges(self):
         for theme in catalog():
             for layout in LAYOUTS:
                 output = Renderer(theme["id"], layout).render("# 测试标题")
                 self.assertNotIn("深度排版实战", output)
                 self.assertNotIn("原创思考", output)
                 hero = component(theme["id"], "hero_" + layout + "_in_article",
-                                 category="主题", meta="", credit="",
+                                 category="主题", meta="",
                                  title="测试标题", subtitle="")
+                self.assertEqual(Text(hero).text(), "主题测试标题")
                 self.assertIn("主题", Text(hero).text())
                 self.assertIn("测试标题", Text(hero).text())
                 self.assertNotRegex(hero, r'<span leaf=""[^>]*>\s*</span>')

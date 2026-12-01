@@ -1364,7 +1364,13 @@ def source_components():
         for name, index in (("hero",0),("quote",1),("toc",2),("signature",6),("engagement",7)):
             value = copy.deepcopy(blocks[index])
             if name == "hero":
-                leaf_slots(value, {0:"category",1:"credit",2:"title",3:"subtitle"} if slug == "overprint" else {0:"category",1:"meta",2:"credit",3:"title",4:"subtitle"})
+                leaves = [n for n in value.nodes() if any(isinstance(c, str) and c.strip() for c in n.children)]
+                byline = leaves[1 if slug == "overprint" else 2]
+                for parent in value.nodes():
+                    if byline in parent.children:
+                        parent.children.remove(byline)
+                        break
+                leaf_slots(value, {0:"category",1:"title",2:"subtitle"} if slug == "overprint" else {0:"category",1:"meta",2:"title",3:"subtitle"})
             elif name == "quote":
                 para = next(value.nodes("p")); para.tag="section"; slot(para,"body_html")
                 attribution = [n for n in value.nodes() if n.text().strip().startswith("——")][-1]
@@ -1406,8 +1412,8 @@ def source_components():
                             # Scope to the action row; retain the top badge color.
                             label.attrs["style"] = (
                                 label.attrs.get("style", "") + ";color:#4B5563;")
-                credit = value.elements()[-1]
-                credit.children = ["感谢阅读"]
+                closing_note = value.elements()[-1]
+                closing_note.children = ["感谢阅读"]
             result[name+"_"+slug]=value
         heading = next(main.nodes("h2"))
         container = heading

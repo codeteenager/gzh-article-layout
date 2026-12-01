@@ -385,7 +385,7 @@ class Renderer:
                     bio = bio[:split.start()]
                 self.bio = self.bio or bio
         chapters = [re.sub(r"^##\s+", "", line) for line in lines if line.startswith("## ")][:3]
-        cover = self.c("hero", _in_article=True, category=self.theme["name"], meta="", credit="",
+        cover = self.c("hero", _in_article=True, category=self.theme["name"], meta="",
                        title=title, subtitle="")
         content = self.blocks(lines, prose_cards=True)
         toc = ""

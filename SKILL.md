@@ -1,6 +1,20 @@
 ---
 name: gzh-article-layout
+display_name: "微信公众号文章排版"
+display_name_en: "WeChat Article Layout"
 description: 微信公众号文章排版引擎，将 Markdown 转换为可直接粘贴到公众号编辑器的 HTML。主题风格从 references/theme-index.md 注册的自定义主题库中选取，自动章节编号、关键词下划线标记、引言卡片、目录导航、代码块、图片/GIF、作者签名。支持 Markdown / Word(.docx) / PDF / 纯文本输入（非 Markdown 先自动归一化），也支持"一键自动排版"（自动推断结构+选主题），还支持根据用户描述/参考图生成自定义主题组件库并保存本地复用。触发场景：(1) 用户提到"公众号排版""公众号文章""微信排版""gzh"，(2) 用户想把文章（md/docx/pdf/纯文本）转成公众号 HTML，(3) 用户说"自动排版""一键排版"公众号内容，(4) 用户想为公众号排版"生成新主题/自定义风格/按这张图做一套组件库"。不用于生成普通网页/落地页/PPT（用前端或 PPT 类 skill）。
+description_zh: "将写好的文章排成公众号正文，支持 15 套色系与 3 种版式，提供可复制预览、兼容校验及自定义主题。"
+description_en: "Format existing articles for WeChat with 15 color themes, 3 layouts, copy-ready previews, HTML validation, and custom themes."
+version: "1.0.0"
+author: "Jacob"
+examples_zh:
+  - "把 article.md 排成微信公众号文章，先推荐主题，再生成可复制预览并校验。"
+  - "将这篇 Word 文章一键排版为公众号正文，使用 mineral-blue 色系和墨规版式。"
+  - "根据这张参考图生成一套公众号排版主题，先预览确认，再保存复用。"
+examples_en:
+  - "Format article.md for WeChat: recommend a theme, then generate and validate a copy-ready preview."
+  - "Auto-format this Word article using the mineral-blue theme and ruler layout."
+  - "Create a reusable WeChat theme from this reference image, and let me review it before saving."
 ---
 
 # gzh-article-layout · 公众号文章排版 Skill
@@ -17,13 +31,13 @@ description: 微信公众号文章排版引擎，将 Markdown 转换为可直接
 
 ### 0. 输入与格式归一化
 
-用户可能给：Markdown 文本或 `.md` 路径（直接进第 1 步）、`.docx`、`.pdf`、`.txt`/无标记纯文本、网页富文本。**非 Markdown 输入必须先读 [references/format-normalize.md](references/format-normalize.md) 按其规则转成 Markdown 草稿并做结构确认**（docx 用 `scripts/extract_docx.py`，PDF 用 Read 分页读取+清噪，纯文本按标题启发式推断结构）。什么都没给时，向用户索要。
+用户可能给：Markdown 文本或 `.md` 路径（直接进第 1 步）、`.docx`、`.pdf`、`.txt`/无标记纯文本、网页富文本。**非 Markdown 输入必须先读 @references/format-normalize.md 按其规则转成 Markdown 草稿并做结构确认**（docx 用 `scripts/extract_docx.py`，PDF 用 Read 分页读取+清噪，纯文本按标题启发式推断结构）。什么都没给时，向用户索要。
 
 用户说「直接排 / 自动排 / 一键 / 不用问」时进**全自动模式**：跳过结构确认与选主题提问，自动推断结构、按题材自动选择主题并排版校验，交付时附决策说明（章节结构、自拟标题、使用的主题与版式及选择理由）。用户已指定的主题或版式始终优先。
 
 ### 1. 选主题与版式（自动推荐制）
 
-读 [references/theme-index.md](references/theme-index.md)（主题信息的单一来源）。**据文章题材主动推荐最契合的主题，再让用户一步确认；推荐但不擅自定死。**
+读 @references/theme-index.md（主题信息的单一来源）。**据文章题材主动推荐最契合的主题，再让用户一步确认；推荐但不擅自定死。**
 
 - **用户已指定主题／色系** → 直接使用，不重复确认；未指定版式时使用该主题登记的默认版式，两者均指定时使用指定组合。
 - **未指定主题，题材有明确契合** → 给出推荐主题、简短理由和 1–2 个备选，并提供“看全部”；询问确认还是换一套，等待用户答复后再读取所选主题组件库、生成 HTML。只指定版式时也推荐色系，但保留指定版式。
@@ -39,8 +53,8 @@ description: 微信公众号文章排版引擎，将 Markdown 转换为可直接
 
 ### 2. 读组件库（两份）
 
-(1) 据 theme-index 中该主题的"组件库文件"列，Read 该主题专属组件库 `references/theme-{标识}.md`（含引言卡、章节标题、正文标记、签名等主题专属组件）。
-(2) Read `references/common-components.md` 的增量约定。**内置主题库已包含自己的代码视窗、相框、列表、表格等，优先用主题库，不能套用不匹配的通用组件。**
+(1) 据 theme-index 中该主题的"组件库文件"列，Read 该主题专属组件库 @references/theme-{标识}.md（含引言卡、章节标题、正文标记、签名等主题专属组件）。
+(2) Read @references/common-components.md 的增量约定。**内置主题库已包含自己的代码视窗、相框、列表、表格等，优先用主题库，不能套用不匹配的通用组件。**
 
 后续生成完全依据这两份组件库。先理解配方、文章骨架及映射规则，再由 AI 将原文填入对应 HTML；不把普通排版默认转交 `render_stitch_article.py`。遇到“HTML 同组件”时，读取本文件中目标组件的完整定义；仍按当前组件的父容器约束使用，不跨主题借组件、不链式引用。
 
@@ -168,7 +182,7 @@ AI 主动提取语义关键词并应用主题强调样式，不能将“仅转�
 
 ## 自定义主题生成（第二条工作流）
 
-用户想要内置主题之外的新风格（说「生成一套新主题 / 自定义风格 / 按这张参考图做一套组件库」，或对现有主题都不满意）时，**读 [references/theme-generator.md](references/theme-generator.md) 并严格按其流程执行**：
+用户想要内置主题之外的新风格（说「生成一套新主题 / 自定义风格 / 按这张参考图做一套组件库」，或对现有主题都不满意）时，**读 @references/theme-generator.md 并严格按其流程执行**：
 
 1. **收集偏好**：主题描述必填（或参考图），名称/ID/五色/字体/三类 TAG/圆角/阴影可空则自动补全；一次问全，不逐字段追问。
 2. **生成区块库 HTML**：用 theme-generator.md 末尾的【生成提示词】原样执行，产出 45~75 个 Block 的完整区块库，先保存到临时路径（如 `/tmp/theme-previews/{theme-id}.html`）——全部区块在同一页面连续排布，用户浏览器打开**整页一次浏览**确认风格，不逐块展示确认。确认后只提交最终主题库，不提交临时预览。

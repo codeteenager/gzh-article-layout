@@ -45,6 +45,21 @@ def skill_name(text):
     return name[1]
 
 
+def versioned_output(root, output):
+    """Add the source version to the filename, leaving ZIP contents unchanged."""
+    text = (Path(root) / "SKILL.md").read_text(encoding="utf-8")
+    skill_name(text)
+    header = text.split("---\n", 2)[1]
+    version = re.search(r'^version: ("?)(\d+\.\d+\.\d+)\1$', header, re.M)
+    if not version:
+        raise ValueError("SKILL.md 须提供有效版本号，如 version: \"1.0.1\"")
+    output = Path(output)
+    if output.suffix.lower() != ".zip":
+        raise ValueError("输出文件须为 .zip")
+    stem = re.sub(r"-v\d+\.\d+\.\d+$", "", output.stem)
+    return output.with_name(stem + "-v" + version[2] + ".zip")
+
+
 def package_files(root):
     """Collect registered libraries without imposing the renderer's schema."""
     root = Path(root).resolve()
@@ -120,14 +135,15 @@ def build_archive(root, output, overwrite=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True,
-                        help="仓库之外的 ZIP 输出路径")
+                        help="仓库之外的 ZIP 输出路径；文件名自动添加 SKILL.md 版本号")
     parser.add_argument("--force", action="store_true", help="明确允许覆盖既有 ZIP")
     args = parser.parse_args()
     try:
-        count = build_archive(ROOT, args.output, overwrite=args.force)
+        output = versioned_output(ROOT, args.output)
+        count = build_archive(ROOT, output, overwrite=args.force)
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")
-    print("已生成 WorkBuddy 精简包：%s（%d 个文件）" % (args.output.resolve(), count))
+    print("已生成 WorkBuddy 精简包：%s（%d 个文件）" % (output.resolve(), count))
 
 
 if __name__ == "__main__":

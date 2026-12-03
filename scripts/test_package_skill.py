@@ -9,11 +9,36 @@ import tempfile
 import unittest
 import zipfile
 
-from package_skill import ROOT, build_archive, package_files, skill_name
+from package_skill import ROOT, build_archive, package_files, skill_name, versioned_output
 from stitch_themes import read_components
 
 
 class SkillPackageTests(unittest.TestCase):
+    def test_cli_filename_uses_source_version(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entrypoint = root / "SKILL.md"
+            entrypoint.write_text('---\nname: example\nversion: "1.2.3"\n---\n',
+                                  encoding="utf-8")
+            expected = root / "skill-v1.2.3.zip"
+            for filename in ("skill.zip", "skill-v1.2.3.zip", "skill-v1.0.0.zip"):
+                self.assertEqual(versioned_output(root, root / filename), expected)
+            entrypoint.write_text('---\nname: example\nversion: "../bad"\n---\n',
+                                  encoding="utf-8")
+            with self.assertRaises(ValueError):
+                versioned_output(root, root / "skill.zip")
+            output = root / "package.zip"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/package_skill.py"),
+                 "--output", str(output)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            packed = versioned_output(ROOT, output)
+            self.assertTrue(packed.is_file())
+            self.assertFalse(output.exists())
+            with zipfile.ZipFile(packed) as archive:
+                self.assertEqual(archive.read("gzh-article-layout/SKILL.md"),
+                                 (ROOT / "SKILL.md").read_bytes())
+
     def test_market_metadata_and_invalid_input(self):
         original = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(skill_name(original), "gzh-article-layout")
